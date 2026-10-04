@@ -14,7 +14,7 @@ RUN echo 'server { \
         try_files $uri $uri/ /index.php?$query_string; \
     } \
     location ~ \.php$ { \
-        fastcgi_pass 127.0.0.1:9000; \ # PONER LA IP DE CLASE
+        fastcgi_pass 127.0.0.1:9000; \ # PONER LA DE CLASE
         fastcgi_index index.php; \
         include fastcgi_params; \
         fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name; \
@@ -23,5 +23,7 @@ RUN echo 'server { \
 
 ENV ENTORNO_DOCKER=true
 
-EXPOSE 8000
+
+EXPOSE 8000 # PONER EL DE CLASE
+
 CMD php-fpm -D && nginx -g "daemon off;"
