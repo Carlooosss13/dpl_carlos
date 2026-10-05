@@ -1,0 +1,13 @@
+:99 {
+    # Directorio raíz dentro del contenedor
+    root * /var/www/html
+
+    # Compresión HTTP
+    encode gzip zstd
+
+    # Delegación FastCGI al contenedor php por el puerto 9000
+    php_fastcgi php:9000
+
+    # Servidor de archivos estáticos
+    file_server
+}

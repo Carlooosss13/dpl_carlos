@@ -1,0 +1,34 @@
+services:
+  caddy:
+    image: caddy:alpine
+    container_name: web_caddy
+    restart: unless-stopped
+    ports:
+      - "99:99"
+#      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./src:/var/www/html:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - php
+    networks:
+      - app-net
+
+  php:
+    image: php:8.2-fpm-alpine
+    container_name: backend_php
+    restart: unless-stopped
+    volumes:
+      - ./src:/var/www/html
+    networks:
+      - app-net
+
+volumes:
+  caddy_data:
+  caddy_config:
+
+networks:
+  app-net:
+    driver: bridge
