@@ -5,18 +5,8 @@ RUN apk add --no-cache caddy
 
 COPY . /var/www/html/
 
-# Configuración básica de Caddy para PHP-FPM
-RUN cat << 'EOF' > /etc/caddy/Caddyfile
-	:8000 {
-  root * /var/www/html
-  php_fastcgi 127.0.0.1:9000
-  file_server
-}
-EOF
+COPY Caddyfile /etc/caddy/Caddyfile
 
-ENV ENTORNO_DOCKER=true
-
-
-EXPOSE 8000
+EXPOSE 80
 
 CMD ["sh", "-c", "php-fpm -D && caddy run --config /etc/caddy/Caddyfile --adapter caddyfile"]
