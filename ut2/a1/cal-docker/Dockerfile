@@ -8,7 +8,7 @@ COPY . /var/www/html/
 # Configuración básica de Nginx para PHP-FPM
 RUN cat << 'EOF' > /etc/nginx/http.d/default.conf
 	server { 
-    listen 80;
+    listen 8027;
     root /var/www/html;
     index index.php index.html;
     location / { 
@@ -26,6 +26,6 @@ EOF
 ENV ENTORNO_DOCKER=true
 
 
-EXPOSE 8000
+EXPOSE 8027
 
 CMD ["sh", "-c", "php-fpm -D && nginx -g 'daemon off;'"]
