@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 // Detecta si se ejecuta en Docker según la variable del Dockerfile, o por defecto en nativo
-$titulo = getenv('ENTORNO_DOCKER') ? 'Calculadora en entorno dockerizado' : 'Calculadora en entorno nativo';
+$titulo = getenv('ENTORNO_DOCKER') ? 'Calculadora en entorno nativo' : 'Calculadora en entorno dockerizado';
 ?>
 <!DOCTYPE html>
 <html lang="es">
