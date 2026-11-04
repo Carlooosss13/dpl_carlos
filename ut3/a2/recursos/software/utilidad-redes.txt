@@ -1,0 +1,5 @@
+UTILIDAD DE REDES - FICHA
+Nombre: Diagnostico de red
+Version: 1.0
+Descripcion: Documento de ejemplo que describe comprobaciones basicas de conectividad.
+Comandos orientativos: ping, ip addr, ip route, resolvectl.

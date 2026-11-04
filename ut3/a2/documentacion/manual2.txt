@@ -1,0 +1,8 @@
+EMPRESA ATLÁNTICA
+MANUAL 2 - PROCEDIMIENTO DE SOPORTE
+
+1. Registrar la incidencia indicando usuario, equipo y descripción.
+2. Asignar una prioridad: baja, media o alta.
+3. Adjuntar mensajes de error y pruebas realizadas.
+4. No modificar configuraciones críticas sin autorización.
+5. Cerrar la incidencia cuando el usuario confirme la resolución.

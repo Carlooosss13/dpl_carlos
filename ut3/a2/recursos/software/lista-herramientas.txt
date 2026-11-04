@@ -1,0 +1,5 @@
+HERRAMIENTAS DE REFERENCIA
+- curl: realizar peticiones HTTP.
+- wget: descargar recursos.
+- tree: visualizar estructuras de directorios.
+- openssl: trabajar con herramientas criptograficas.
