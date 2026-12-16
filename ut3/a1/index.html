@@ -2,81 +2,99 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Procesador de Imágenes - Small Light</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Procesador de Imágenes - ngx_small_light</title>
     <style>
         body { font-family: Arial, sans-serif; margin: 20px; background: #f4f4f9; }
-        .controls { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 20px; }
-        .controls label { display: block; margin-top: 10px; font-weight: bold; }
-        .controls input { width: 100%; padding: 8px; margin-top: 5px; box-sizing: border-box; }
-        .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px; }
-        .gallery img { width: 100%; height: auto; border: 1px solid #ccc; background: #fff; }
-        button { margin-top: 15px; padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        form { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); max-width: 500px; margin-bottom: 30px; }
+        .campo { margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+        label { font-weight: bold; }
+        input { padding: 6px; width: 180px; border: 1px solid #ccc; border-radius: 4px; }
+        button { width: 100%; padding: 10px; background: #007bff; color: white; border: none; border-radius: 4px; font-size: 16px; cursor: pointer; }
         button:hover { background: #0056b3; }
+        .galeria { display: flex; flex-wrap: wrap; gap: 15px; }
+        .galeria img { background: white; padding: 5px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
     </style>
 </head>
 <body>
 
-    <h1>Gestor de Imágenes con Nginx ngx_small_light</h1>
+    <h1>Transformación dinámica con ngx_small_light</h1>
 
-    <div class="controls">
-        <label for="size">Tamaño de la imagen (Lado en píxeles):</label>
-        <input type="number" id="size" value="200">
+    <form id="form-imagenes">
+        <div class="campo">
+            <label for="tamano">Tamaño de la imagen (px):</label>
+            <input type="text" id="tamano" placeholder="Ej: 200">
+        </div>
+        <div class="campo">
+            <label for="borde_ancho">Ancho del borde (px):</label>
+            <input type="text" id="borde_ancho" placeholder="Ej: 5">
+        </div>
+        <div class="campo">
+            <label for="borde_color">Color del borde (Hex):</label>
+            <input type="text" id="borde_color" placeholder="Ej: ff0000">
+        </div>
+        <div class="campo">
+            <label for="enfoque">Enfoque (radiusxsigma):</label>
+            <input type="text" id="enfoque" placeholder="Ej: 5x2">
+        </div>
+        <div class="campo">
+            <label for="desenfoque">Desenfoque (radiusxsigma):</label>
+            <input type="text" id="desenfoque" placeholder="Ej: 5x10">
+        </div>
+        <button type="submit">Generar</button>
+    </form>
 
-        <label for="borderWidth">Ancho del borde (px):</label>
-        <input type="number" id="borderWidth" value="2">
-
-        <label for="borderColor">Color del borde (Hex):</label>
-        <input type="text" id="borderColor" value="ff0000">
-
-        <label for="enfoque">Enfoque (&lt;radius&gt;x&lt;sigma&gt;):</label>
-        <input type="text" id="enfoque" value="1x1">
-
-        <label for="desenfoque">Desenfoque (&lt;radius&gt;x&lt;sigma&gt;):</label>
-        <input type="text" id="desenfoque" value="0x0">
-
-        <button onclick="generarIm imagenes()">Generar</button>
-    </div>
-
-    <div class="gallery" id="gallery">
-        <!-- Generamos las 20 imágenes dinámicamente o de forma estática -->
-    </div>
+    <div class="galeria" id="galeria"></div>
 
     <script>
-        // Cargar las 20 imágenes inicialmente
-        const gallery = document.getElementById('gallery');
-        const totalImages = 20;
+        const galeria = document.getElementById('galeria');
+        const totalImagenes = 20;
 
-        for (let i = 1; i <= totalImages; i++) {
-            let num = i < 10 ? '0' + i : i;
-            let img = document.createElement('img');
-            img.id = `img-${i}`;
-            // Ruta base original por defecto
+        for (let i = 1; i <= totalImagenes; i++) {
+            const num = i < 10 ? `0${i}` : `${i}`;
+            const img = document.createElement('img');
             img.src = `img/image${num}.jpg`;
-            gallery.appendChild(img);
+            img.dataset.base = `img/image${num}.jpg`;
+            img.alt = `Imagen ${num}`;
+            galeria.appendChild(img);
         }
 
-        function generarImágenes() {
-            const size = document.getElementById('size').value;
-            const borderWidth = document.getElementById('borderWidth').value;
-            const borderColor = document.getElementById('borderColor').value;
-            const enfoque = document.getElementById('enfoque').value;
-            const desenfoque = document.getElementById('desenfoque').value;
+        document.getElementById('form-imagenes').addEventListener('submit', function(e) {
+            e.preventDefault();
 
-            for (let i = 1; i <= totalImages; i++) {
-                let num = i < 10 ? '0' + i : i;
-                let img = document.getElementById(`img-${i}`);
-                
-                // Construimos la URL con los parámetros GET del módulo ngx_small_light
-                // Sintaxis típica: /img/image01.jpg?small_light=params... 
-                // (Consulta los parámetros específicos de small_light según tus pruebas)
-                let queryParams = `small_light=dw=${size},dh=${size},bo=${borderWidth},bc=${borderColor}`;
-                
-                if(enfoque && enfoque !== "0x0") queryParams += `,unsharp=${enfoque}`;
-                if(desenfoque && desenfoque !== "0x0") queryParams += `,blur=${desenfoque}`;
+            const tamano = document.getElementById('tamano').value.trim();
+            const bordeAncho = document.getElementById('borde_ancho').value.trim();
+            const bordeColor = document.getElementById('borde_color').value.trim().replace('#', '');
+            const enfoque = document.getElementById('enfoque').value.trim();
+            const desenfoque = document.getElementById('desenfoque').value.trim();
 
-                img.src = `img/image${num}.jpg?${queryParams}`;
+            const params = new URLSearchParams();
+
+            if (tamano) {
+                params.append('dw', tamano);
+                params.append('dh', tamano);
             }
-        }
+            if (bordeAncho) {
+                params.append('bw', bordeAncho);
+                params.append('bh', bordeAncho);
+            }
+            if (bordeColor) {
+                params.append('bc', bordeColor);
+            }
+            if (enfoque) {
+                params.append('sharpen', enfoque);
+            }
+            if (desenfoque) {
+                params.append('blur', desenfoque);
+            }
+
+            const queryString = params.toString();
+            const imagenes = galeria.querySelectorAll('img');
+
+            imagenes.forEach(img => {
+                img.src = queryString ? `${img.dataset.base}?${queryString}` : img.dataset.base;
+            });
+        });
     </script>
 </body>
 </html>
